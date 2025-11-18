@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="ru"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Инструкции для бота</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #334155;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .command-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .command-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .modal-content {
+            background-color: #fef3c7; /* Желтый цвет */
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            max-width: 90%;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            /* Увеличение высоты */
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.2s ease;
+        }
+        .close-button:hover {
+            color: #333;
+        }
+        .help-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .help-button.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 bg-gray-100 min-h-screen flex flex-col">
+
+    <!-- Modal -->
+    <div id="info-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-modal-btn">�</span>
+            <h3 class="text-2xl font-bold text-yellow-700 mb-4 flex items-center justify-center">
+                <span class="mr-2 text-3xl">⚠️</span> Важное замечание
+            </h3>
+            <p class="text-gray-700">
+                Для корректной работы бота, каждому пользователю необходимо написать команду <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/start</code> в личные сообщения боту <a href="https://t.me/ShestoyAclassBot" class="text-blue-500 hover:underline" target="_blank">@ShestoyAclassBot</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Help button -->
+    <div id="help-button" class="help-button">?</div>
+
+    <div class="container mx-auto p-6 bg-white rounded-xl shadow-lg flex-grow">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-blue-800 leading-tight">Инструкции по использованию Telegram-бота</h1>
+            <p class="mt-4 text-xl text-gray-600">Ваш личный помощник по домашнему заданию</p>
+        </header>
+
+        <section class="mb-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-blue-500 pb-2">Основные команды</h2>
+            <div class="space-y-6">
+
+                <!-- Команда /start -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-blue-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">🚀</span> /start или /чтозадали
+                    </h3>
+                    <p class="text-gray-700">
+                        Эта команда запускает бота и выводит главное меню. Используйте ее, чтобы получить доступ ко всем основным функциям.
+                    </p>
+                </div>
+
+                <!-- Команда /set -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-blue-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">➕</span> Добавить домашнее задание
+                    </h3>
+                    <p class="text-gray-700 mb-3">
+                        Для добавления домашнего задания у вас есть два способа:
+                    </p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-600">
+                        <li>
+                            Нажмите кнопку <strong>"Добавить ДЗ"</strong> в главном меню и следуйте пошаговым инструкциям бота.
+                        </li>
+                        <li>
+                            Используйте команду <strong><code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/set</code></strong>:
+                            <ul class="list-inside ml-4 mt-1">
+                                <li>
+                                    <strong>Для текста:</strong> <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/set Математика Выполнить упражнение 15</code>
+                                </li>
+                                <li>
+                                    <strong>Для предмета из нескольких слов:</strong> <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/set "Изобразительное искусство" Нарисовать пейзаж</code>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Команда /del -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-blue-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">🗑️</span> Удалить домашнее задание
+                    </h3>
+                    <p class="text-gray-700">
+                        Чтобы удалить домашнее задание, используйте команду:
+                        </p><ul class="list-inside ml-4 mt-1">
+                            <li>
+                                <strong>Для одного слова:</strong> <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/del Математика</code>
+                            </li>
+                            <li>
+                                <strong>Для нескольких слов:</strong> <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/del "Изобразительное искусство"</code>
+                            </li>
+                        </ul>
+                    <p></p>
+                </div>
+
+                <!-- Показать список ДЗ -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-blue-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">📋</span> Показать список ДЗ
+                    </h3>
+                    <p class="text-gray-700">
+                        Используйте кнопку <strong>"Показать список ДЗ"</strong> в главном меню, чтобы увидеть все добавленные предметы. Нажав на предмет, вы получите информацию о домашнем задании.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-blue-500 pb-2">Для администраторов</h2>
+            <div class="space-y-6">
+                <!-- Команда /mute -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-purple-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">🔇</span> Заглушить пользователя
+                    </h3>
+                    <p class="text-gray-700">
+                        Администраторы могут заглушить пользователя, чтобы он не мог использовать команды <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/set</code> и <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/del</code>.
+                        <br>
+                        Используйте: <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/mute [ID пользователя]</code>
+                    </p>
+                </div>
+
+                <!-- Команда /unmute -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-purple-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">🗣️</span> Разглушить пользователя
+                    </h3>
+                    <p class="text-gray-700">
+                        Чтобы разглушить пользователя, используйте:
+                        <br>
+                        <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/unmute [ID пользователя]</code>
+                    </p>
+                </div>
+
+                <!-- Команда /msgu -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-purple-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">💬</span> Отправить сообщение пользователю
+                    </h3>
+                    <p class="text-gray-700">
+                        Позволяет администратору отправить личное сообщение любому пользователю бота.
+                        <br>
+                        Используйте: <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/msgu [ID пользователя] [сообщение]</code>
+                    </p>
+                </div>
+                
+                <!-- Команда /restart -->
+                <div class="command-card rounded-lg p-6 shadow-md">
+                    <h3 class="text-2xl font-semibold text-purple-600 mb-2 flex items-center">
+                        <span class="mr-2 text-3xl">🔄</span> Перезапустить бота
+                    </h3>
+                    <p class="text-gray-700">
+                        Эта команда позволяет администратору перезапустить бота.
+                        <br>
+                        Используйте: <code class="bg-gray-200 rounded-md px-1 py-0.5 text-red-600 font-mono">/restart</code>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-12 text-gray-500 text-sm mt-auto">
+            <p>� 2025 7А Бот. Все права НЕ защищены. Это НЕ коммерческий бот</p>
+        </footer>
+    </div>
+
+    <script>
+        const modal = document.getElementById('info-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const helpButton = document.getElementById('help-button');
+
+        window.onload = function() {
+            modal.classList.add('active');
+        };
+
+        closeModalBtn.onclick = function() {
+            modal.style.opacity = '0';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                helpButton.classList.add('visible');
+            }, 500);
+        };
+
+        helpButton.onclick = function() {
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.style.opacity = '1';
+            }, 10);
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a0669a9e9e36722',t:'MTc2MzQ1Nzg0NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+
+</body></html>
